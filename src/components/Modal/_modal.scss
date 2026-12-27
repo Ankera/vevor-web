@@ -1,0 +1,65 @@
+// Modal：遮罩淡入 + 从点击位置放大（参考 antd：进场 0.3s ease-out-circ，出场 0.2s ease-in-out-circ）
+.vv-modal-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 100px 16px 40px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  &.is-centered { align-items: center; padding-top: 40px; }
+}
+
+.vv-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--vv-modal-width);
+  max-width: 100%;
+  background: var(--color-bg);
+  border-radius: calc(var(--vv-radius) + 2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    transform 0.2s cubic-bezier(0.78, 0.14, 0.15, 0.86),
+    opacity 0.2s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+
+  [data-state='open'] & {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.3s cubic-bezier(0.08, 0.82, 0.17, 1),
+      opacity 0.3s cubic-bezier(0.08, 0.82, 0.17, 1);
+  }
+}
+
+.vv-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px 24px;
+}
+
+.vv-modal-title {
+  margin: 0;
+  font-size: calc(var(--vv-font) + 2px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.vv-modal-body {
+  padding: 8px 24px 16px;
+  font-size: var(--vv-font);
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+.vv-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 24px 20px;
+}

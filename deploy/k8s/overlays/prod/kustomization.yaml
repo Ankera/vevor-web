@@ -1,0 +1,49 @@
+# prod 环境：kubectl apply -k deploy/k8s/overlays/prod
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# namespace 同时会把 base 里的 Namespace 对象改成这个名字
+namespace: vevor-web
+resources:
+  - ../../base
+
+# 运行时配置：覆盖 base/configmap.yaml
+configMapGenerator:
+  - name: vevor-web-config
+    behavior: replace
+    envs: [configmap.env]
+generatorOptions:
+  disableNameSuffixHash: true   # 名字固定为 vevor-web-config（Deployment 按名字引用）
+
+# 镜像：CI 里 kustomize edit set image vevor-web=<ECR>/vevor-web:<GIT_SHA>-prod
+images:
+  - name: vevor-web
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/vevor-web
+    newTag: latest-prod
+
+patches:
+  - target: { kind: HorizontalPodAutoscaler, name: vevor-web-pc }
+    patch: |
+      - { op: replace, path: /spec/minReplicas, value: 3 }
+      - { op: replace, path: /spec/maxReplicas, value: 30 }
+  - target: { kind: HorizontalPodAutoscaler, name: vevor-web-m }
+    patch: |
+      - { op: replace, path: /spec/minReplicas, value: 3 }
+      - { op: replace, path: /spec/maxReplicas, value: 40 }
+  - target: { kind: Deployment, name: vevor-web-pc }
+    patch: |
+      - { op: replace, path: /spec/replicas, value: 3 }
+      - { op: replace, path: /spec/template/spec/containers/0/resources, value: { requests: { cpu: "500m", memory: "1Gi" }, limits: { memory: "2Gi" } } }
+      - { op: replace, path: /spec/template/spec/containers/0/env/1/value, value: "--max-old-space-size=1536" }
+  - target: { kind: Deployment, name: vevor-web-m }
+    patch: |
+      - { op: replace, path: /spec/replicas, value: 3 }
+      - { op: replace, path: /spec/template/spec/containers/0/resources, value: { requests: { cpu: "500m", memory: "1Gi" }, limits: { memory: "2Gi" } } }
+      - { op: replace, path: /spec/template/spec/containers/0/env/1/value, value: "--max-old-space-size=1536" }
+  - target: { kind: Ingress, name: vevor-web }
+    patch: |
+      - op: replace
+        path: /metadata/annotations/alb.ingress.kubernetes.io~1certificate-arn
+        value: arn:aws:acm:us-east-1:123456789012:certificate/prod-xxxx
+      - op: add
+        path: /metadata/annotations/alb.ingress.kubernetes.io~1group.name
+        value: vevor-web-prod

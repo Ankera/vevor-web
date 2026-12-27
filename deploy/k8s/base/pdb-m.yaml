@@ -1,0 +1,8 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vevor-web-m
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: { app: vevor-web, platform: m }

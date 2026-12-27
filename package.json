@@ -1,0 +1,49 @@
+{
+  "name": "vevor-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:pc": "node scripts/dev.mjs pc",
+    "dev:m": "node scripts/dev.mjs m",
+    "dev:all": "next dev -p 3000",
+    "build": "next build",
+    "build:test": "node scripts/build.mjs test",
+    "build:pre": "node scripts/build.mjs pre",
+    "build:prod": "node scripts/build.mjs prod",
+    "start": "next start",
+    "start:pc": "APP_PLATFORM=pc PORT=3001 node .next/standalone/server.js",
+    "start:m": "APP_PLATFORM=m PORT=3002 node .next/standalone/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check:routes": "node --experimental-strip-types --no-warnings scripts/check-routes.mjs",
+    "icon": "node scripts/icon.mjs",
+    "check:platform": "node --experimental-strip-types --no-warnings scripts/check-platform.mjs",
+    "test": "node --experimental-strip-types --no-warnings --import ./tests/setup.mjs --test tests/*.test.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:routes && pnpm check:platform && pnpm test",
+    "upload:static": "bash scripts/upload-static.sh",
+    "smoke": "bash scripts/smoke-test.sh"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "swr": "^2.3.0",
+    "redis": "^5.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.0.0",
+    "postcss-pxtorem": "^6.1.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.83.0",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

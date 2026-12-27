@@ -1,0 +1,183 @@
+// 表单组件样式（PC、M 共用）
+// 尺寸来自各端定义的 CSS 变量（pc.scss / m.scss 里的 --vv-*），M 端的 px 会自动转 rem。
+// 边框写大写 1PX：M 端不转 rem，保持 1 像素细线。
+@use '../../styles/mixins' as *;
+
+%vv-focus-ring {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+// ---------- Button ----------
+.vv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--vv-control-h);
+  padding: 0 16px;
+  font-size: var(--vv-font);
+  line-height: 1;
+  border: 1PX solid var(--color-border-input);
+  border-radius: var(--vv-radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+
+  &:focus-visible { @extend %vv-focus-ring; }
+  &:hover:not(:disabled):not(.is-loading) { border-color: var(--color-primary); color: var(--color-primary); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &.is-loading { cursor: progress; opacity: 0.8; }
+
+  &-primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+    &:hover:not(:disabled):not(.is-loading) { background: var(--color-primary-hover); border-color: var(--color-primary-hover); color: #fff; }
+  }
+  &-danger {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+  &-text,
+  &-link {
+    border-color: transparent;
+    background: transparent;
+    &:hover:not(:disabled):not(.is-loading) { border-color: transparent; background: var(--color-bg-gray); }
+  }
+  &-link {
+    color: var(--color-link);
+    padding: 0 4px;
+    &:hover:not(:disabled):not(.is-loading) { background: transparent; text-decoration: underline; }
+  }
+  &-small { height: var(--vv-control-h-sm); padding: 0 10px; }
+  &-large { height: var(--vv-control-h-lg); padding: 0 24px; font-size: calc(var(--vv-font) + 2px); }
+  &-block { display: flex; width: 100%; }
+  &-icon-only { width: var(--vv-control-h); padding: 0; }
+}
+
+.vv-btn-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2PX solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: vv-spin 0.75s linear infinite;
+}
+
+@keyframes vv-spin {
+  to { transform: rotate(360deg); }
+}
+
+// ---------- Input ----------
+.vv-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: var(--vv-control-h);
+  padding: 0 12px;
+  border: 1PX solid var(--color-border-input);
+  border-radius: var(--vv-radius);
+  background: var(--color-bg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: var(--vv-font);
+    color: var(--color-text);
+  }
+  &:hover { border-color: var(--color-primary); }
+  &:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.15); }
+  &.is-invalid { border-color: var(--color-danger); }
+  &.is-invalid:focus-within { box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25); }
+  &.is-disabled { background: var(--color-bg-gray); cursor: not-allowed; input { cursor: not-allowed; } }
+  &-small { height: var(--vv-control-h-sm); }
+  &-large { height: var(--vv-control-h-lg); }
+}
+
+.vv-input-affix,
+.vv-input-count { color: var(--color-text-secondary); font-size: calc(var(--vv-font) - 2px); }
+
+.vv-input-clear,
+.vv-input-toggle {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: calc(var(--vv-font) - 1px);
+  cursor: pointer;
+  border-radius: 4px;
+  &:focus-visible { @extend %vv-focus-ring; }
+}
+.vv-input-clear { font-size: calc(var(--vv-font) + 4px); line-height: 1; }
+
+// ---------- Radio / Checkbox ----------
+.vv-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  &.is-vertical { flex-direction: column; gap: 10px; }
+}
+
+.vv-radio,
+.vv-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--vv-control-h-sm);
+  font-size: var(--vv-font);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary); // 原生控件着色：保留浏览器的无障碍行为
+    cursor: inherit;
+    &:focus-visible { @extend %vv-focus-ring; }
+  }
+  &.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+}
+
+// ---------- Form ----------
+.vv-form { display: grid; gap: 4px; }
+
+.vv-form-item { display: grid; gap: 6px; min-width: 0; }
+
+.vv-form-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.vv-form-label {
+  padding: 0;
+  font-size: var(--vv-font);
+  color: var(--color-text);
+}
+
+.vv-form-required { margin-left: 4px; color: var(--color-danger); }
+
+.vv-form-help { margin: 0; font-size: calc(var(--vv-font) - 2px); color: var(--color-text-secondary); }
+
+.vv-form-error {
+  margin: 0;
+  min-height: 1.4em; // 预留一行，错误出现时页面不跳动
+  font-size: calc(var(--vv-font) - 2px);
+  color: var(--color-danger);
+}

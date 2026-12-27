@@ -1,0 +1,48 @@
+// 弹层共用：遮罩、关闭按钮、减少动态效果
+.vv-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  &[hidden] { display: none; }
+}
+
+.vv-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.2s linear;
+  [data-state='open'] > & { opacity: 1; }
+}
+
+.vv-overlay-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  &:hover { background: var(--color-bg-gray); color: var(--color-text); }
+  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+
+// 弹层容器本身获得焦点时（tabIndex=-1）不显示焦点框
+.vv-modal:focus,
+.vv-drawer-panel:focus { outline: none; }
+
+// 系统开启"减少动态效果"：去掉动画（JS 侧同时把卸载延迟设为 0）
+@media (prefers-reduced-motion: reduce) {
+  .vv-overlay-root,
+  .vv-overlay-root * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

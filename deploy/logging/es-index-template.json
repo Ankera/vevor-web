@@ -1,0 +1,57 @@
+{
+  "_说明": "Elasticsearch 索引模板：PUT _index_template/vevor-web  （删除本字段后提交）。字段与 src/lib/logger.ts 输出一致",
+  "index_patterns": ["vevor-web-*"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "vevor-web-logs",
+      "index.refresh_interval": "10s"
+    },
+    "mappings": {
+      "dynamic": true,
+      "dynamic_templates": [
+        { "strings_as_keyword": { "match_mapping_type": "string", "mapping": { "type": "keyword", "ignore_above": 1024 } } }
+      ],
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "level": { "type": "keyword" },
+        "msg": { "type": "keyword" },
+        "service": { "type": "keyword" },
+        "env": { "type": "keyword" },
+        "platform": { "type": "keyword" },
+        "version": { "type": "keyword" },
+        "requestId": { "type": "keyword" },
+        "javaRequestId": { "type": "keyword" },
+        "target": { "type": "keyword" },
+        "method": { "type": "keyword" },
+        "url": { "type": "keyword" },
+        "path": { "type": "keyword" },
+        "route": { "type": "keyword" },
+        "routeType": { "type": "keyword" },
+        "status": { "type": "integer" },
+        "ms": { "type": "integer" },
+        "code": { "type": "keyword" },
+        "err": {
+          "properties": {
+            "name": { "type": "keyword" },
+            "message": { "type": "text", "fields": { "raw": { "type": "keyword", "ignore_above": 512 } } },
+            "status": { "type": "integer" },
+            "code": { "type": "keyword" },
+            "digest": { "type": "keyword" },
+            "stack": { "type": "text", "index": false }
+          }
+        },
+        "kubernetes": {
+          "properties": {
+            "namespace_name": { "type": "keyword" },
+            "pod_name": { "type": "keyword" },
+            "container_name": { "type": "keyword" },
+            "host": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  }
+}

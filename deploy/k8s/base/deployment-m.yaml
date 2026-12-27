@@ -1,0 +1,56 @@
+# app_m：同一个镜像，APP_PLATFORM=m 只服务 M 端
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vevor-web-m
+  labels: { app: vevor-web, platform: m }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: { app: vevor-web, platform: m }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0          # 先起新 pod，再下旧 pod
+  template:
+    metadata:
+      labels: { app: vevor-web, platform: m }
+    spec:
+      terminationGracePeriodSeconds: 40
+      topologySpreadConstraints:  # 均匀分布到多个可用区
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: vevor-web, platform: m }
+      containers:
+        - name: web
+          image: vevor-web
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef: { name: vevor-web-config }
+            - secretRef: { name: vevor-web-secret }
+          env:
+            - name: APP_PLATFORM
+              value: "m"
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=1536"   # 约为内存 limit 的 75%
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits: { memory: "2Gi" }               # 不设 CPU limit，避免 Node 被节流
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "15"]   # 等 ALB 摘除后再退出

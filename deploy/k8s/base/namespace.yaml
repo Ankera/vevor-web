@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vevor-web
+  labels:
+    # AWS Load Balancer Controller：pod 在 ALB 目标组里健康后才算 Ready，滚动发布不掉流量
+    elbv2.k8s.aws/pod-readiness-gate-inject: enabled

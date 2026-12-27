@@ -1,0 +1,10 @@
+{
+  "_说明": "日志保留策略：PUT _ilm/policy/vevor-web-logs（删除本字段后提交）。prod 热 7 天、30 天后删除；test / pre 可另建 7 天删除的策略",
+  "policy": {
+    "phases": {
+      "hot": { "actions": {} },
+      "warm": { "min_age": "7d", "actions": { "forcemerge": { "max_num_segments": 1 } } },
+      "delete": { "min_age": "30d", "actions": { "delete": {} } }
+    }
+  }
+}

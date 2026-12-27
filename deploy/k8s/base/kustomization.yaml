@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  # app_pc
+  - deployment-pc.yaml
+  - service-pc.yaml
+  - hpa-pc.yaml
+  - pdb-pc.yaml
+  # app_m
+  - deployment-m.yaml
+  - service-m.yaml
+  - hpa-m.yaml
+  - pdb-m.yaml
+  # 一个 ALB，按 x-header-platform 分到两组 pod
+  - ingress.yaml
+# 公共部分；各环境的差异在 overlays/test、overlays/pre、overlays/prod
+# 部署：kubectl apply -k deploy/k8s/overlays/<env>

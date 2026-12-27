@@ -1,0 +1,36 @@
+# 依赖 AWS Load Balancer Controller
+# 一个 ALB，两个目标组：
+#   请求头 x-header-platform = m（CloudFront Function 写入）→ vevor-web-m（app_m）
+#   其他                                               → vevor-web-pc（app_pc）
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vevor-web
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing        # 前面是 CloudFront；安全组只放行 CloudFront 前缀列表
+    alb.ingress.kubernetes.io/target-type: ip                # 直连 pod IP
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:123456789012:certificate/xxxx
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=10
+    # M 的转发条件：请求头 x-header-platform 等于 m
+    alb.ingress.kubernetes.io/conditions.vevor-web-m: >-
+      [{"field":"http-header","httpHeaderConfig":{"httpHeaderName":"x-header-platform","values":["m"]}}]
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          # 顺序很重要：带条件的 M 规则在前
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vevor-web-m
+                port: { number: 80 }
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vevor-web-pc
+                port: { number: 80 }

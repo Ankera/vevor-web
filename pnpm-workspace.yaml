@@ -1,0 +1,4 @@
+# pnpm 默认禁止依赖包在安装时执行脚本（防供应链攻击），需要逐个声明是否允许。
+allowBuilds:
+  # sass 的可选依赖，只给 `sass --watch` 命令行监听文件用；Next.js 编译 scss 用不到，不需要执行它的构建脚本
+  '@parcel/watcher': false

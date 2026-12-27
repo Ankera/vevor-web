@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vevor-web-config
+data:
+  # 各环境的值在 overlays/<env>/configmap.env 里覆盖，这里是默认值
+  APP_ENV: "prod"
+  JAVA_API_BASE_URL: ""
+  SITE_URL: ""
+  REDIS_CACHE: "off"          # on：Next 缓存用 Redis（多 pod 共享）；off：每个 pod 各自内存缓存
+  REDIS_URL: ""
+  CACHE_PREFIX: "vevor-web"
+  LOG_LEVEL: "info"
+  LOG_SLOW_MS: "1000"
+# 密钥不放这里，放 Secret（建议用 External Secrets Operator 从 AWS Secrets Manager 同步）：
+#   kubectl -n vevor-web create secret generic vevor-web-secret \
+#     --from-literal=NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(openssl rand -base64 32)"

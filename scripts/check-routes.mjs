@@ -31,7 +31,7 @@ const { routes } = await import('../src/config/routes.ts')
 const { ttlSeconds } = await import('../src/lib/router/cdn.ts')
 const PLATFORMS = ['pc', 'm']
 const appDir = (p) => join(ROOT, 'src/app', p)
-const IGNORE = PLATFORMS.map((p) => join(appDir(p), '(main)', '[...notFound]', 'page.tsx')) // 兜底 404
+const IGNORE = PLATFORMS.map((p) => join(appDir(p), '[storeId]', '(main)', '[...notFound]', 'page.tsx')) // 兜底 404
 const errors = []
 const warns = []
 const rel = (f) => relative(ROOT, f).split(sep).join('/')
@@ -58,8 +58,8 @@ for (const [name, def] of Object.entries(routes)) {
   const page = def.page ?? def.pattern
   const configs = {}
   for (const p of PLATFORMS) {
-    // app/pc/(main)/goods/[catId]/[id]/page.tsx
-    const appFile = join(appDir(p), `(${def.layout})`, ...page.split('/').filter(Boolean), 'page.tsx')
+    // app/pc/[storeId]/(main)/goods/[catId]/[id]/page.tsx
+    const appFile = join(appDir(p), '[storeId]', `(${def.layout})`, ...page.split('/').filter(Boolean), 'page.tsx')
     const view = join(ROOT, 'src', p, 'pages', name, 'index.tsx')
     const want = def.platforms.includes(p)
     registered.add(appFile)

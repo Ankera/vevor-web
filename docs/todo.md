@@ -9,7 +9,7 @@
 | 项目 | 位置 |
 | --- | --- |
 | 读取 CDN 请求头 `x-header-platform`、`x-header-bot`，集中管理所有 `x-header-*` | `src/lib/edge.ts`、`src/lib/platform.ts` |
-| 按需刷新缓存接口（适配 Next 16 `revalidateTag(tag, profile)` 新签名） | `src/app/api/revalidate/route.ts` |
+| 按需刷新缓存接口（适配 Next 16 `revalidateTag(tag, profile)` 新签名） | `src/app/route.ts` |
 | robots.txt、sitemap.xml | `src/app/robots.ts`、`src/app/sitemap.ts` |
 | 错误页（保留 PC/M 布局）、全局兜底错误页 | `src/app/{pc,m}/error.tsx`、`src/app/global-error.tsx` |
 | 安全响应头、去掉 `X-Powered-By` | `next.config.ts` |
@@ -34,7 +34,7 @@
 
 | # | 事项 | 说明 |
 | --- | --- | --- |
-| 1 | **建 Redis，配置 `REDIS_URL` 并 `REDIS_CACHE=on`**（缓存处理器代码已完成：`cache-handler.mjs`） | 多 pod 下 ISR 缓存不一致、`/api/revalidate` 只对一个 pod 生效（`docs/pod.md` 2.4）。选型前确认缓存处理库支持当前 Next 16 版本 |
+| 1 | **建 Redis，配置 `REDIS_URL` 并 `REDIS_CACHE=on`**（缓存处理器代码已完成：`cache-handler.mjs`） | 多 pod 下 ISR 缓存不一致、`` 只对一个 pod 生效（`docs/pod.md` 2.4）。选型前确认缓存处理库支持当前 Next 16 版本 |
 | 2 | **确认 CloudFront Function 也关联到 `/api/*`** | 否则 BFF 请求不带 `x-header-platform`，全部落到 app_pc（`docs/split.md` 第 3 节） |
 | 3 | **Java 接口评审** | 响应格式（目前假设 `{ code, message, data }`，改 `lib/request/interceptors.ts`）、错误码、登录 token 交接、分页格式、各接口路径（`services/*.ts` 里的 TODO） |
 | 4 | **多站点 `[store]`** | US / CA / EU / DE…：按域名识别站点，`X-Site` 头目前写死 `us`；cookie 名按站点区分（账号不互通）；货币、语言、价格含税等站点配置 |

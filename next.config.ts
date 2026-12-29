@@ -47,7 +47,9 @@ const nextConfig: NextConfig = {
  * 开发时（pnpm dev）不启用，保持 Next 默认行为。详见 docs/build.md 第 17 节。
  */
 export default function config(phase: string): NextConfig {
-  if (phase === PHASE_DEVELOPMENT_SERVER) return nextConfig
+  // 本地想观察 Next 自带的磁盘缓存时，构建和启动都设置
+  // NEXT_CACHE_BACKEND=filesystem。线上默认仍走自定义 cacheHandler，可运行时切换 Redis / 内存。
+  if (phase === PHASE_DEVELOPMENT_SERVER || process.env.NEXT_CACHE_BACKEND === 'filesystem') return nextConfig
   return {
     ...nextConfig,
     // 绝对路径（next.config.ts 可能按 ESM 加载，不依赖 require）

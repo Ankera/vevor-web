@@ -21,7 +21,7 @@ import { env } from '@/config/env'
 export async function POST(req: NextRequest) {
   if (!env.REVALIDATE_SECRET || req.headers.get('x-revalidate-secret') !== env.REVALIDATE_SECRET) {
     return Response.json({ code: 401, message: 'Unauthorized', data: null }, { status: 401 })
-  }
+  }   
 
   const body = await req.json().catch(() => ({}))
   const tags: unknown[] = Array.isArray(body.tags) ? body.tags : []
